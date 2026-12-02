@@ -69,6 +69,10 @@
       url = "github:ezKEa/aagl-gtk-on-nix";
       inputs.nixpkgs.follows = "nixpkgs";
     };
+    bedrock-on-linux = {
+      url = "github:Wyze3306/BedrockOnLinux";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
   };
   nixConfig = {
     extra-substituters = [
@@ -76,7 +80,7 @@
       "https://helix.cachix.org"
       "https://fufexan.cachix.org"
       "https://nix-gaming.cachix.org"
-      "https://hyprland.cachix.org"
+      "https://hyprland.cachix.org?trusted=1"
       "https://ezkea.cachix.org"
     ];
     extra-trusted-public-keys = [

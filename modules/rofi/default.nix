@@ -1,8 +1,8 @@
-{pkgs, ...}: {
+{ pkgs, ... }: {
   programs.rofi = {
     enable = true;
-    terminal = with pkgs.lib.meta; getExe pkgs.alacritty;
-    font = "Comic Sans 14";
+    settings.terminal = with pkgs.lib.meta; getExe pkgs.alacritty;
+    settings.font = "Comic Sans 14";
     theme = ''
       	   * {
       	nord0: #2e3440;

@@ -143,157 +143,453 @@ in
       };
       enable = true;
       settings = {
-        monitor = ",highres,auto,1";
-        exec-once = [
-          "waybar"
-          "hyprpaper"
-          "wl-copy -f"
-          "wl-paste --type text --watch cliphist store "
-          "wl-paste --type image --watch cliphist store"
-          "alacritty"
-          "dbus-update-activation-environment --systemd --all"
-        ];
-        env = "XCURSOR_SIZE,24";
-        input = {
-          kb_layout = cfg.keyboard.layout;
-          kb_variant = cfg.keyboard.variant;
-          kb_model = "";
-          kb_options = "";
-          kb_rules = "";
-
-          follow_mouse = 1;
-          numlock_by_default = true;
-          scroll_method = "on_button_down";
-          scroll_button = 274;
-          touchpad.natural_scroll = cfg.touchpad;
-          sensitivity = 0; # -1.0 - 1.0, 0 means no modification.
-        };
-        general = {
-          # See https://wiki.hyprland.org/Configuring/Variables/ for more
-          gaps_in = 1;
-          gaps_out = 0;
-          border_size = 0;
-          "col.active_border" = "rgba(33ccffee) rgba(00ff99ee) 45deg";
-          "col.inactive_border" = "rgba(595959aa)";
-          layout = cfg.layout;
+        monitor = {
+          output = "";
+          mode = "highres";
+          position = "auto";
+          scale = 1;
+          bitdepth = 10;
         };
 
-        decoration = {
-          # See https://wiki.hyprland.org/Configuring/Variables/ for more
-          rounding = cfg.rounding;
-          blur = {
-            enabled = true;
-            size = 3;
-            passes = 3;
-            new_optimizations = true;
-          };
-          shadow = {
-            enabled = true;
-            color = "rgba(1a1a1aee)";
-            range = 4;
-            render_power = 3;
-          };
-        };
-        animations = {
-          enabled = true;
-          # Some default animations, see https://wiki.hyprland.org/Configuring/Animations/ for more
-          bezier = "myBezier, 0.05, 0.9, 0.1, 1.05";
-          animation = [
-            "windows, 1, 7, myBezier"
-            "windowsOut, 1, 7, default, popin 80%"
-            "border, 1, 10, default"
-            "borderangle, 1, 8, default"
-            "fade, 1, 7, default"
-            "workspaces, 1, 6, default"
+        env = {
+          _args = [
+            "XCURSOR_SIZE"
+            "24"
           ];
         };
 
-        dwindle = {
-          # See https://wiki.hyprland.org/Configuring/Dwindle-Layout/ for more
-          #pseudotile = true; # master switch for pseudotiling. Enabling is bound to mainMod + P in the keybinds section below
-          preserve_split = true; # you probably want this
+        on = {
+          _args = [
+            "hyprland.start"
+            (lib.generators.mkLuaInline ''
+              function()
+                hl.exec_cmd("dbus-update-activation-environment --systemd --all")
+                hl.exec_cmd("waybar")
+                hl.exec_cmd("hyprpaper")
+                hl.exec_cmd("wl-copy -f")
+                hl.exec_cmd("wl-paste --type text --watch cliphist store")
+                hl.exec_cmd("wl-paste --type image --watch cliphist store")
+                hl.exec_cmd("alacritty")
+              end
+            '')
+          ];
         };
 
-        master = {
-          # See https://wiki.hyprland.org/Configuring/Master-Layout/ for more
-          new_status = "master";
-        };
+        config = {
+          input = {
+            kb_layout = cfg.keyboard.layout;
+            kb_variant = cfg.keyboard.variant;
+            kb_model = "";
+            kb_options = "";
+            kb_rules = "";
 
-        /*
-            gestures = {
-            # See https://wiki.hyprland.org/Configuring/Variables/ for more
-            workspace_swipe = "on";
+            follow_mouse = 1;
+            numlock_by_default = true;
+            scroll_method = "on_button_down";
+            scroll_button = 274;
+            sensitivity = 0;
+
+            touchpad.natural_scroll = cfg.touchpad;
           };
-        */
-        "$escMod" = "code:9";
-        "$minus" = "code:20";
-        "$printScreen" = "code:108";
-        "$equal" = "code:21";
-        "$volMut" = "121";
-        "$volDec" = "122";
-        "$volInc" = "123";
-        "$brightDec" = "232";
-        "$brightInc" = "233";
-        # Example binds, see https://wiki.hyprland.org/Configuring/Binds/ for more
-        bind = [
-          "${cfg.main-mod}, A, exec, alacritty"
-          "${cfg.main-mod} ALT, $escMod, killactive,"
-          "${cfg.main-mod} CTRL, $escMod, exit,"
-          "${cfg.main-mod}, V, togglefloating, "
-          "${cfg.main-mod}, O, pin, active"
-          "${cfg.main-mod}, W, exec, wofi --show drun"
-          "${cfg.main-mod}, T, exec, ssheleport"
-          "${cfg.main-mod}, left, movefocus, l"
-          "${cfg.main-mod}, right, movefocus, r"
-          "${cfg.main-mod}, up, movefocus, u"
-          "${cfg.main-mod}, down, movefocus, d"
 
-          # Switch workspaces with mainMod + [0-9]
-          "${cfg.main-mod}, 1, workspace, 1"
-          "${cfg.main-mod}, 2, workspace, 2"
-          "${cfg.main-mod}, 3, workspace, 3"
-          "${cfg.main-mod}, 4, workspace, 4"
-          "${cfg.main-mod}, 5, workspace, 5"
-          "${cfg.main-mod}, 6, workspace, 6"
-          "${cfg.main-mod}, 7, workspace, 7"
-          "${cfg.main-mod}, 8, workspace, 8"
-          "${cfg.main-mod}, 9, workspace, 9"
+          general = {
+            gaps_in = 1;
+            gaps_out = 0;
+            border_size = 0;
+            col = {
+              active_border = {
+                colors = [
+                  "rgba(33ccffee)"
+                  "rgba(00ff99ee)"
+                ];
+                angle = 45;
+              };
+              inactive_border = "rgba(595959aa)";
+            };
+            layout = cfg.layout;
+          };
 
-          # Move active window to a workspace with mainMod + SHIFT + [0-9]
-          "${cfg.main-mod} CTRL, 1, movetoworkspace, 1"
-          "${cfg.main-mod} CTRL, 2, movetoworkspace, 2"
-          "${cfg.main-mod} CTRL, 3, movetoworkspace, 3"
-          "${cfg.main-mod} CTRL, 4, movetoworkspace, 4"
-          "${cfg.main-mod} CTRL, 5, movetoworkspace, 5"
-          "${cfg.main-mod} CTRL, 6, movetoworkspace, 6"
-          "${cfg.main-mod} CTRL, 7, movetoworkspace, 7"
-          "${cfg.main-mod} CTRL, 8, movetoworkspace, 8"
-          "${cfg.main-mod} CTRL, 9, movetoworkspace, 9"
-          "${cfg.main-mod}, $printScreen, exec, ~/.config/script/screenshot fullscreen"
-          "${cfg.main-mod} SHIFT, $printScreen, exec, ~/.config/script/screenshot window"
-          "${cfg.main-mod} CTRL, $printScreen, exec, ~/.config/script/screenshot zone"
-          # Scroll through existing workspaces with mainMod + scroll
-          "${cfg.main-mod}, mouse_down, workspace, e+1"
-          "${cfg.main-mod}, mouse_up, workspace, e-1"
-          "${cfg.main-mod}, $volMut, exec, amixer set Master toggle"
-        ];
-        binde = [
-          "${cfg.main-mod}, $minus, resizeactive, -20 0"
-          "${cfg.main-mod}, $equal, resizeactive, 20 0"
-          "${cfg.main-mod}, $brightDec, exec, light -U 1"
-          "${cfg.main-mod}, $brightInc, exec, light -A 1"
-          "${cfg.main-mod}, $volDec, exec, amixer set Master 2%-"
-          "${cfg.main-mod}, $volInc, exec, amixer set Master 2%+"
-        ];
-        # Move/resize windows with mainMod + LMB/RMB and dragging
-        bindm = [
-          "${cfg.main-mod}, mouse:272, movewindow"
-          "${cfg.main-mod}, mouse:273, resizewindow"
-        ];
-        debug = {
-          disable_logs = false;
+          decoration = {
+            rounding = cfg.rounding;
+            blur = {
+              enabled = true;
+              size = 3;
+              passes = 3;
+              new_optimizations = true;
+            };
+            shadow = {
+              enabled = true;
+              color = lib.generators.mkLuaInline "0xee1a1a1a";
+              range = 4;
+              render_power = 3;
+            };
+          };
+
+          animations.enabled = true;
+
+          dwindle.preserve_split = true;
+
+          master.new_status = "master";
+
+          debug.disable_logs = false;
         };
+
+        curve = {
+          _args = [
+            "myBezier"
+            {
+              type = "bezier";
+              points = [
+                [
+                  0.05
+                  0.9
+                ]
+                [
+                  0.1
+                  1.05
+                ]
+              ];
+            }
+          ];
+        };
+
+        animation = [
+          {
+            leaf = "windows";
+            enabled = true;
+            speed = 7;
+            bezier = "myBezier";
+          }
+          {
+            leaf = "windowsOut";
+            enabled = true;
+            speed = 7;
+            bezier = "default";
+            style = "popin 80%";
+          }
+          {
+            leaf = "border";
+            enabled = true;
+            speed = 10;
+            bezier = "default";
+          }
+          {
+            leaf = "borderangle";
+            enabled = true;
+            speed = 8;
+            bezier = "default";
+          }
+          {
+            leaf = "fade";
+            enabled = true;
+            speed = 7;
+            bezier = "default";
+          }
+          {
+            leaf = "workspaces";
+            enabled = true;
+            speed = 6;
+            bezier = "default";
+          }
+        ];
+
+        gesture = {
+          fingers = 3;
+          direction = "horizontal";
+          action = "workspace";
+        };
+
+        bind = [
+          {
+            _args = [
+              "${cfg.main-mod} + A"
+              (lib.generators.mkLuaInline "hl.dsp.exec_cmd(\"alacritty\")")
+            ];
+          }
+          {
+            _args = [
+              "${cfg.main-mod} + ALT + code:9"
+              (lib.generators.mkLuaInline "hl.dsp.window.close()")
+            ];
+          }
+          {
+            _args = [
+              "${cfg.main-mod} + CTRL + code:9"
+              (lib.generators.mkLuaInline "hl.dsp.exit()")
+            ];
+          }
+          {
+            _args = [
+              "${cfg.main-mod} + V"
+              (lib.generators.mkLuaInline "hl.dsp.window.float({ action = \"toggle\" })")
+            ];
+          }
+          {
+            _args = [
+              "${cfg.main-mod} + O"
+              (lib.generators.mkLuaInline "hl.dsp.window.pin({ action = \"toggle\" })")
+            ];
+          }
+          {
+            _args = [
+              "${cfg.main-mod} + P"
+              (lib.generators.mkLuaInline "hl.dsp.window.pseudo()")
+            ];
+          }
+          {
+            _args = [
+              "${cfg.main-mod} + W"
+              (lib.generators.mkLuaInline "hl.dsp.exec_cmd(\"wofi --show drun\")")
+            ];
+          }
+          {
+            _args = [
+              "${cfg.main-mod} + T"
+              (lib.generators.mkLuaInline "hl.dsp.exec_cmd(\"ssheleport\")")
+            ];
+          }
+
+          {
+            _args = [
+              "${cfg.main-mod} + left"
+              (lib.generators.mkLuaInline "hl.dsp.focus({ direction = \"left\" })")
+            ];
+          }
+          {
+            _args = [
+              "${cfg.main-mod} + right"
+              (lib.generators.mkLuaInline "hl.dsp.focus({ direction = \"right\" })")
+            ];
+          }
+          {
+            _args = [
+              "${cfg.main-mod} + up"
+              (lib.generators.mkLuaInline "hl.dsp.focus({ direction = \"up\" })")
+            ];
+          }
+          {
+            _args = [
+              "${cfg.main-mod} + down"
+              (lib.generators.mkLuaInline "hl.dsp.focus({ direction = \"down\" })")
+            ];
+          }
+
+          # Switch workspaces with mainMod + [1-9]
+          {
+            _args = [
+              "${cfg.main-mod} + 1"
+              (lib.generators.mkLuaInline "hl.dsp.focus({ workspace = 1 })")
+            ];
+          }
+          {
+            _args = [
+              "${cfg.main-mod} + 2"
+              (lib.generators.mkLuaInline "hl.dsp.focus({ workspace = 2 })")
+            ];
+          }
+          {
+            _args = [
+              "${cfg.main-mod} + 3"
+              (lib.generators.mkLuaInline "hl.dsp.focus({ workspace = 3 })")
+            ];
+          }
+          {
+            _args = [
+              "${cfg.main-mod} + 4"
+              (lib.generators.mkLuaInline "hl.dsp.focus({ workspace = 4 })")
+            ];
+          }
+          {
+            _args = [
+              "${cfg.main-mod} + 5"
+              (lib.generators.mkLuaInline "hl.dsp.focus({ workspace = 5 })")
+            ];
+          }
+          {
+            _args = [
+              "${cfg.main-mod} + 6"
+              (lib.generators.mkLuaInline "hl.dsp.focus({ workspace = 6 })")
+            ];
+          }
+          {
+            _args = [
+              "${cfg.main-mod} + 7"
+              (lib.generators.mkLuaInline "hl.dsp.focus({ workspace = 7 })")
+            ];
+          }
+          {
+            _args = [
+              "${cfg.main-mod} + 8"
+              (lib.generators.mkLuaInline "hl.dsp.focus({ workspace = 8 })")
+            ];
+          }
+          {
+            _args = [
+              "${cfg.main-mod} + 9"
+              (lib.generators.mkLuaInline "hl.dsp.focus({ workspace = 9 })")
+            ];
+          }
+
+          # Move active window to a workspace with mainMod + CTRL + [1-9]
+          {
+            _args = [
+              "${cfg.main-mod} + CTRL + 1"
+              (lib.generators.mkLuaInline "hl.dsp.window.move({ workspace = 1 })")
+            ];
+          }
+          {
+            _args = [
+              "${cfg.main-mod} + CTRL + 2"
+              (lib.generators.mkLuaInline "hl.dsp.window.move({ workspace = 2 })")
+            ];
+          }
+          {
+            _args = [
+              "${cfg.main-mod} + CTRL + 3"
+              (lib.generators.mkLuaInline "hl.dsp.window.move({ workspace = 3 })")
+            ];
+          }
+          {
+            _args = [
+              "${cfg.main-mod} + CTRL + 4"
+              (lib.generators.mkLuaInline "hl.dsp.window.move({ workspace = 4 })")
+            ];
+          }
+          {
+            _args = [
+              "${cfg.main-mod} + CTRL + 5"
+              (lib.generators.mkLuaInline "hl.dsp.window.move({ workspace = 5 })")
+            ];
+          }
+          {
+            _args = [
+              "${cfg.main-mod} + CTRL + 6"
+              (lib.generators.mkLuaInline "hl.dsp.window.move({ workspace = 6 })")
+            ];
+          }
+          {
+            _args = [
+              "${cfg.main-mod} + CTRL + 7"
+              (lib.generators.mkLuaInline "hl.dsp.window.move({ workspace = 7 })")
+            ];
+          }
+          {
+            _args = [
+              "${cfg.main-mod} + CTRL + 8"
+              (lib.generators.mkLuaInline "hl.dsp.window.move({ workspace = 8 })")
+            ];
+          }
+          {
+            _args = [
+              "${cfg.main-mod} + CTRL + 9"
+              (lib.generators.mkLuaInline "hl.dsp.window.move({ workspace = 9 })")
+            ];
+          }
+
+          {
+            _args = [
+              "${cfg.main-mod} + code:108"
+              (lib.generators.mkLuaInline "hl.dsp.exec_cmd(\"~/.config/script/screenshot fullscreen\")")
+            ];
+          }
+          {
+            _args = [
+              "${cfg.main-mod} + SHIFT + code:108"
+              (lib.generators.mkLuaInline "hl.dsp.exec_cmd(\"~/.config/script/screenshot window\")")
+            ];
+          }
+          {
+            _args = [
+              "${cfg.main-mod} + CTRL + code:108"
+              (lib.generators.mkLuaInline "hl.dsp.exec_cmd(\"~/.config/script/screenshot zone\")")
+            ];
+          }
+
+          # Scroll through existing workspaces with mainMod + scroll
+          {
+            _args = [
+              "${cfg.main-mod} + mouse_down"
+              (lib.generators.mkLuaInline "hl.dsp.focus({ workspace = \"e+1\" })")
+            ];
+          }
+          {
+            _args = [
+              "${cfg.main-mod} + mouse_up"
+              (lib.generators.mkLuaInline "hl.dsp.focus({ workspace = \"e-1\" })")
+            ];
+          }
+
+          {
+            _args = [
+              "${cfg.main-mod} + code:121"
+              (lib.generators.mkLuaInline "hl.dsp.exec_cmd(\"amixer set Master toggle\")")
+            ];
+          }
+
+          # binde (repeat while held)
+          {
+            _args = [
+              "${cfg.main-mod} + code:20"
+              (lib.generators.mkLuaInline "hl.dsp.window.resize({ x = -20, y = 0, relative = true })")
+              { repeating = true; }
+            ];
+          }
+          {
+            _args = [
+              "${cfg.main-mod} + code:21"
+              (lib.generators.mkLuaInline "hl.dsp.window.resize({ x = 20, y = 0, relative = true })")
+              { repeating = true; }
+            ];
+          }
+          {
+            _args = [
+              "${cfg.main-mod} + code:232"
+              (lib.generators.mkLuaInline "hl.dsp.exec_cmd(\"light -U 1\")")
+              { repeating = true; }
+            ];
+          }
+          {
+            _args = [
+              "${cfg.main-mod} + code:233"
+              (lib.generators.mkLuaInline "hl.dsp.exec_cmd(\"light -A 1\")")
+              { repeating = true; }
+            ];
+          }
+          {
+            _args = [
+              "${cfg.main-mod} + code:122"
+              (lib.generators.mkLuaInline "hl.dsp.exec_cmd(\"amixer set Master 2%-\")")
+              { repeating = true; }
+            ];
+          }
+          {
+            _args = [
+              "${cfg.main-mod} + code:123"
+              (lib.generators.mkLuaInline "hl.dsp.exec_cmd(\"amixer set Master 2%+\")")
+              { repeating = true; }
+            ];
+          }
+
+          # bindm (move/resize windows with mainMod + LMB/RMB and dragging)
+          {
+            _args = [
+              "${cfg.main-mod} + mouse:272"
+              (lib.generators.mkLuaInline "hl.dsp.window.drag()")
+              { mouse = true; }
+            ];
+          }
+          {
+            _args = [
+              "${cfg.main-mod} + mouse:273"
+              (lib.generators.mkLuaInline "hl.dsp.window.resize()")
+              { mouse = true; }
+            ];
+          }
+        ];
       };
+      #debug = {
+      #  disable_logs = false;
+      #};
     };
   };
 }

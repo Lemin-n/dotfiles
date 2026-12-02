@@ -1,4 +1,4 @@
-{pkgs, ...}: {
+{ pkgs, ... }: {
   imports = [
     ./hardware-configuration.nix
     ../../modules
@@ -94,7 +94,7 @@
   ];
   services.postgresql = {
     enable = true;
-    ensureDatabases = ["mydatabase"];
+    ensureDatabases = [ "mydatabase" ];
     enableTCPIP = true;
     # port = 5432;
     authentication = pkgs.lib.mkOverride 10 ''
@@ -112,6 +112,5 @@
       GRANT ALL PRIVILEGES ON DATABASE sias TO sias_admin;
     '';
   };
-
-  system.stateVersion = "25.02";
+  system.stateVersion = "26.11";
 }

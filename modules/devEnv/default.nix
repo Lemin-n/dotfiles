@@ -42,7 +42,7 @@ with lib;
       ++ optionals cfg.bun [ pkgs.bun ]
       ++ optionals cfg.php [
         pkgs.php
-        pkgs.php82Packages.composer
+        pkgs.php86Packages.composer
       ]
       ++ optionals cfg.go [ pkgs.go ]
       ++ optionals cfg.python [ pkgs.python3 ]

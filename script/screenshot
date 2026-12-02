@@ -7,6 +7,7 @@ echo "window"
 #	sss --area "$SSS_WINDOW_RANGE" -o "${SSS_OUTDIR}-windowed.png"
 #	cat "${SSS_OUTDIR}-windowed.png" | wl-copy
 grimblast --notify copysave active "${SSS_OUTDIR}-windowed.png"
+wl-copy "${SSS_OUTDIR}-windowed.png"
 fi
 if [ "$1" = "fullscreen" ]
 then
@@ -14,6 +15,7 @@ echo "fullscreen"
 #	sss -o "${SSS_OUTDIR}-fullscreen.png"
 #	cat "${SSS_OUTDIR}-fullscreen.png" | wl-copy
 grimblast --notify copysave screen "${SSS_OUTDIR}-fullscreen.png"
+wl-copy "${SSS_OUTDIR}-fullscreen.png"
 fi
 if [ "$1" = "zone" ]
 then
@@ -21,4 +23,5 @@ echo "zone"
 #	sss --area "$(slurp)" -o "${SSS_OUTDIR}-zone.png"
 #	cat "${SSS_OUTDIR}-zone.png" | wl-copy
 grimblast --notify copysave area "${SSS_OUTDIR}-zone.png"
+wl-copy "${SSS_OUTDIR}-zone.png"
 fi

@@ -126,6 +126,7 @@ in
           ./youtube
         ];
         services = {
+          #accounts-daemon.enable = true;
 
           ssh-agent = {
             enable = true;
@@ -153,7 +154,7 @@ in
         # };
         # };
         home = {
-          stateVersion = "24.05";
+          stateVersion = "26.11";
 
           username = zenix.username;
           homeDirectory = zenix.homepath;
@@ -261,17 +262,17 @@ in
 
               #onlyoffice-bin
 
-              spot
-              spotifyd
-              spotify
+              #spot
+              #spotifyd
+              #spotify
+              #google-chrome
 
-              google-chrome
               brave
 
               #dbeaver-bin
 
               seatd
-              qbittorrent
+              #qbittorrent
             ]
             ++ zenix.extraPackages
             ++ (lib.lists.optionals zenix.bluetooth [
@@ -285,7 +286,7 @@ in
               protonplus
             ]
             ++ optionals (enabled zenix.gaming.heroic) [ heroic ]
-            ++ optionals (enabled zenix.gaming.retroarch) [ retroarch ];
+            ++ optionals (enabled zenix.gaming.retroarch) [ retroarch-full ];
         };
         manual = {
           html.enable = false;
